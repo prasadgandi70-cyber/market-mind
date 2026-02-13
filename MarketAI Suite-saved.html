@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketAI Suite | AI-Powered Sales & Marketing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        },
+                        accent: {
+                            teal: '#14b8a6',
+                            purple: '#8b5cf6',
+                            glass: 'rgba(255, 255, 255, 0.7)'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .sidebar-item-active {
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.1) 0%, rgba(14, 165, 233, 0) 100%);
+            border-left: 4px solid #0ea5e9;
+            color: #0ea5e9;
+        }
+        .animated-gradient {
+            background: linear-gradient(-45deg, #0ea5e9, #8b5cf6, #14b8a6, #0369a1);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="font-sans antialiased overflow-hidden">
+
+    <!-- LOGIN SCREEN (Initial State) -->
+    <div id="login-screen" class="fixed inset-0 z-[100] animated-gradient flex items-center justify-center p-6">
+        <div class="glass-morphism max-w-md w-full rounded-3xl p-10 shadow-2xl transition-all duration-500 transform hover:scale-[1.01]">
+            <div class="flex flex-col items-center mb-8">
+                <div class="w-16 h-16 bg-brand-600 rounded-2xl flex items-center justify-center shadow-lg mb-4">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <h1 class="font-display text-3xl font-bold tracking-tight text-slate-900">MarketAI <span class="text-brand-600">Suite</span></h1>
+                <p class="text-slate-500 mt-2">Intelligent Sales & Marketing Ecosystem</p>
+            </div>
+            
+            <form onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5 ml-1">Email Address</label>
+                    <input type="email" value="alice.chen@marketaisuite.com" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none bg-white/50" placeholder="name@company.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5 ml-1">Password</label>
+                    <input type="password" value="••••••••" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none bg-white/50" placeholder="••••••••">
+                </div>
+                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all transform active:scale-95">
+                    Launch Platform
+                </button>
+            </form>
+            
+            <div class="mt-8 pt-6 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
+                <a href="#" class="hover:text-brand-600 transition-colors">Forgot password?</a>
+                <span>v2.4.0 Stable</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER (Hidden initially) -->
+    <div id="main-app" class="hidden h-screen flex flex-col md:flex-row bg-[#f8fafc] overflow-hidden">
+        
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="w-72 bg-white border-r border-slate-200 flex-shrink-0 flex flex-col transition-all duration-300">
+            <div class="p-6 border-b border-slate-100 flex items-center gap-3">
+                <div class="w-10 h-10 bg-brand-600 rounded-xl flex items-center justify-center text-white shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div>
+                    <h2 class="font-display font-bold text-slate-900 leading-none">MarketAI</h2>
+                    <span class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Suite Enterprise</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto py-6 px-3 space-y-1">
+                <button onclick="switchTab('dashboard')" class="sidebar-btn sidebar-item-active w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all group" data-tab="dashboard">
+                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    Dashboard
+                </button>
+                <button onclick="switchTab('campaigns')" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-slate-500 hover:bg-slate-50 transition-all group" data-tab="campaigns">
+                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.297A2.473 2.473 0 0111 20H4a2 2 0 01-2-2V5a2 2 0 012-2h1.5a1 1 0 01.8.4l1.9 2.533a1 1 0 00.8.4H11z"/></svg>
+                    Campaign Lab
+                </button>
+                <button onclick="switchTab('pitches')" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-slate-500 hover:bg-slate-50 transition-all group" data-tab="pitches">
+                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    Sales Pitcher
+                </button>
+                <button onclick="switchTab('leads')" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-slate-500 hover:bg-slate-50 transition-all group" data-tab="leads">
+                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    Lead Intelligence
+                </button>
+                <div class="pt-4 pb-2 px-4">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Administration</span>
+                </div>
+                <button onclick="switchTab('data')" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-slate-500 hover:bg-slate-50 transition-all group" data-tab="data">
+                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V7M4 7c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2M4 7l8 5 8-5M12 12v7"/></svg>
+                    Data Studio
+                </button>
+                <button onclick="switchTab('settings')" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-slate-500 hover:bg-slate-50 transition-all group" data-tab="settings">
+                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Settings
+                </button>
+            </nav>
+
+            <!-- PROFILE AREA -->
+            <div class="p-4 bg-slate-50 border-t border-slate-200">
+                <div class="flex items-center gap-3 p-2 hover:bg-white rounded-xl transition-colors cursor-pointer group">
+                    <div class="w-10 h-10 rounded-full bg-brand-500 border-2 border-white flex items-center justify-center text-white font-bold shadow-sm">AC</div>
+                    <div class="flex-1 overflow-hidden">
+                        <p class="text-sm font-bold text-slate-900 truncate">Alice Chen</p>
+                        <p class="text-[10px] text-slate-500 truncate uppercase tracking-tight">System Administrator</p>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-red-500 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+            
+            <!-- HEADER -->
+            <header class="h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-8 z-10">
+                <div>
+                    <h2 id="current-tab-title" class="font-display text-2xl font-bold text-slate-900">Dashboard</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative hidden sm:block">
+                        <input type="text" placeholder="Quick search..." class="w-64 pl-10 pr-4 py-2 bg-slate-100 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-brand-500 transition-all text-sm">
+                        <svg class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+                    <button class="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-500 relative">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <button class="bg-slate-900 text-white px-5 py-2 rounded-xl text-sm font-bold shadow-lg shadow-slate-200 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                        Upgrade Pro
+                    </button>
+                </div>
+            </header>
+
+            <!-- SCROLLABLE CONTENT -->
+            <div id="tab-content-container" class="flex-1 overflow-y-auto p-8 bg-[#f8fafc]">
+                
+                <!-- DASHBOARD TAB -->
+                <div id="tab-dashboard" class="tab-content space-y-8 animate-in fade-in duration-500">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="glass-morphism p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-blue-50 text-brand-600 rounded-2xl flex items-center justify-center">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                                </div>
+                                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">+12.5%</span>
+                            </div>
+                            <h3 class="text-slate-500 font-medium text-sm">Total Active Leads</h3>
+                            <p class="text-3xl font-bold text-slate-900 mt-1">1,284</p>
+                        </div>
+                        <div class="glass-morphism p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-teal-50 text-teal-600 rounded-2xl flex items-center justify-center">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                                </div>
+                                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">+8.2%</span>
+                            </div>
+                            <h3 class="text-slate-500 font-medium text-sm">Avg. Conversion Rate</h3>
+                            <p class="text-3xl font-bold text-slate-900 mt-1">14.6%</p>
+                        </div>
+                        <div class="glass-morphism p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </div>
+                                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">9.13x</span>
+                            </div>
+                            <h3 class="text-slate-500 font-medium text-sm">Avg. Campaign ROI</h3>
+                            <p class="text-3xl font-bold text-slate-900 mt-1">$42,500</p>
+                        </div>
+                        <div class="glass-morphism p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                </div>
+                                <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">Neutral</span>
+                            </div>
+                            <h3 class="text-slate-500 font-medium text-sm">AI Usage Credits</h3>
+                            <p class="text-3xl font-bold text-slate-900 mt-1">4.2k</p>
+                        </div>
+                    </div>
+
+                    <!-- BENTO GRID FOR CONTENT -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 glass-morphism rounded-3xl p-8">
+                            <div class="flex items-center justify-between mb-8">
+                                <h3 class="text-xl font-bold text-slate-900">Recent Campaign Performance</h3>
+                                <div class="flex gap-2">
+                                    <button class="text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1 rounded-lg">Month</button>
+                                    <button class="text-xs font-bold text-slate-500 px-3 py-1 rounded-lg hover:bg-slate-50">Year</button>
+                                </div>
+                            </div>
+                            <div class="space-y-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-2 h-12 bg-brand-500 rounded-full"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-bold text-slate-900">Q1 Lead Gen Email Blast</p>
+                                        <p class="text-xs text-slate-500">150,000 Impressions • 180 Conversions</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-sm font-bold text-brand-600">9.13 ROI</p>
+                                        <div class="w-32 h-1.5 bg-slate-100 rounded-full mt-1 overflow-hidden">
+                                            <div class="bg-brand-500 h-full w-[90%]"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <div class="w-2 h-12 bg-purple-500 rounded-full"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-bold text-slate-900">Q4 Retargeting Campaign</p>
+                                        <p class="text-xs text-slate-500">200,000 Impressions • 250 Conversions</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-sm font-bold text-purple-600">8.38 ROI</p>
+                                        <div class="w-32 h-1.5 bg-slate-100 rounded-full mt-1 overflow-hidden">
+                                            <div class="bg-purple-500 h-full w-[84%]"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <div class="w-2 h-12 bg-teal-500 rounded-full"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-bold text-slate-900">Summer Flash Sale</p>
+                                        <p class="text-xs text-slate-500">450,000 Impressions • 320 Conversions</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-sm font-bold text-teal-600">5.50 ROI</p>
+                                        <div class="w-32 h-1.5 bg-slate-100 rounded-full mt-1 overflow-hidden">
+                                            <div class="bg-teal-500 h-full w-[55%]"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-morphism rounded-3xl p-8">
+                            <h3 class="text-xl font-bold text-slate-900 mb-6">AI Quick Tasks</h3>
+                            <div class="space-y-4">
+                                <button onclick="switchTab('campaigns')" class="w-full flex items-center justify-between p-4 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 transition-all group">
+                                    <div class="flex items-center gap-3">
+                                        <svg class="w-5 h-5 text-brand-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"/></svg>
+                                        <span class="text-sm font-bold">New Campaign</span>
+                                    </div>
+                                    <svg class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                                <button onclick="switchTab('pitches')" class="w-full flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-200 text-slate-900 hover:border-brand-500 transition-all group">
+                                    <div class="flex items-center gap-3">
+                                        <svg class="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                                        <span class="text-sm font-bold">Draft Pitch</span>
+                                    </div>
+                                    <svg class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                                <button onclick="switchTab('leads')" class="w-full flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-200 text-slate-900 hover:border-brand-500 transition-all group">
+                                    <div class="flex items-center gap-3">
+                                        <svg class="w-5 h-5 text-teal-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V3zm9 7a1 1 0 11-2 0 1 1 0 012 0zm3 0a1 1 0 11-2 0 1 1 0 012 0zm-9 0a1 1 0 11-2 0 1 1 0 012 0z" clip-rule="evenodd"/></svg>
+                                        <span class="text-sm font-bold">Review Leads</span>
+                                    </div>
+                                    <svg class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                            </div>
+                            <div class="mt-10 p-4 bg-brand-50 rounded-2xl border border-brand-100">
+                                <p class="text-xs text-brand-700 font-medium mb-2 uppercase tracking-wide">Pro Tip</p>
+                                <p class="text-xs text-brand-900 leading-relaxed">Leads from <strong>LinkedIn</strong> are currently converting 40% higher than organic search. Adjust your budget in Campaign Lab.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CAMPAIGNS TAB -->
+                <div id="tab-campaigns" class="tab-content hidden space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-1 glass-morphism rounded-3xl p-8 space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900">Generation Parameters</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Campaign Name</label>
+                                    <input type="text" placeholder="e.g. Autumn SaaS Push" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-brand-500 transition-all outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Target Channel</label>
+                                    <select class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-brand-500 transition-all outline-none text-sm bg-white">
+                                        <option>Email Marketing</option>
+                                        <option>Social Media Ads</option>
+                                        <option>Search Engine Marketing</option>
+                                        <option>Content Marketing</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Primary Goal</label>
+                                    <select class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-brand-500 transition-all outline-none text-sm bg-white">
+                                        <option>Lead Generation</option>
+                                        <option>Brand Awareness</option>
+                                        <option>Customer Retention</option>
+                                        <option>Product Launch</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Budget Allocation</label>
+                                    <input type="range" class="w-full accent-brand-600">
+                                    <div class="flex justify-between text-[10px] text-slate-500 font-bold mt-1 uppercase">
+                                        <span>Conservative</span>
+                                        <span>Aggressive</span>
+                                    </div>
+                                </div>
+                                <button onclick="simulateAI('campaign')" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 hover:bg-slate-800 transition-all">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                    Generate Plan
+                                </button>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-2 glass-morphism rounded-3xl p-8 relative overflow-hidden min-h-[500px]">
+                            <div id="campaign-placeholder" class="h-full flex flex-col items-center justify-center text-center">
+                                <div class="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center text-slate-300 mb-4 border-2 border-dashed border-slate-200">
+                                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                                </div>
+                                <h4 class="text-slate-400 font-bold">No campaign generated yet</h4>
+                                <p class="text-slate-400 text-sm max-w-xs mt-2">Set your parameters and let our AI engine craft the perfect strategy for your business.</p>
+                            </div>
+                            <div id="campaign-loading" class="hidden h-full flex flex-col items-center justify-center space-y-4">
+                                <div class="w-16 h-16 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin"></div>
+                                <p class="text-brand-600 font-bold animate-pulse">Analyzing historical data & trends...</p>
+                            </div>
+                            <div id="campaign-output" class="hidden space-y-6">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                                    <h3 class="text-2xl font-bold text-slate-900" id="gen-campaign-name">Autumn Lead Acceleration</h3>
+                                    <span class="bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full text-xs font-bold uppercase">Optimized Plan</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="p-4 bg-slate-50 rounded-2xl">
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase">Core Objective</p>
+                                        <p class="text-sm text-slate-900 mt-1">Acquire 500+ high-intent leads via multichannel outreach.</p>
+                                    </div>
+                                    <div class="p-4 bg-slate-50 rounded-2xl">
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase">Estimated CPL</p>
+                                        <p class="text-sm text-slate-900 mt-1">$12.45 (15% below industry average)</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-900 mb-2">Tactical Roadmap</p>
+                                    <ul class="space-y-2">
+                                        <li class="flex items-start gap-3 text-sm text-slate-600">
+                                            <span class="w-5 h-5 bg-brand-600 rounded-full flex-shrink-0 flex items-center justify-center text-[10px] text-white font-bold mt-0.5">1</span>
+                                            Phase 1: Retargeting existing visitors with personalized display ads showcasing ROI data.
+                                        </li>
+                                        <li class="flex items-start gap-3 text-sm text-slate-600">
+                                            <span class="w-5 h-5 bg-brand-600 rounded-full flex-shrink-0 flex items-center justify-center text-[10px] text-white font-bold mt-0.5">2</span>
+                                            Phase 2: Automated 4-part email sequence triggered by display interaction.
+                                        </li>
+                                        <li class="flex items-start gap-3 text-sm text-slate-600">
+                                            <span class="w-5 h-5 bg-brand-600 rounded-full flex-shrink-0 flex items-center justify-center text-[10px] text-white font-bold mt-0.5">3</span>
+                                            Phase 3: Sales hand-off for leads with engagement score > 85.
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="pt-4 flex gap-3">
+                                    <button class="flex-1 bg-brand-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-brand-200">Deploy Campaign</button>
+                                    <button class="px-6 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors">
+                                        <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEADS TAB -->
+                <div id="tab-leads" class="tab-content hidden space-y-6 animate-in slide-in-from-right-4 duration-500">
+                    <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                        <div class="flex gap-2">
+                            <button class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-xs font-bold shadow-sm hover:border-brand-500 transition-all">All Leads</button>
+                            <button class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-xs font-bold shadow-sm hover:border-brand-500 transition-all text-slate-500">High Score</button>
+                            <button class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-xs font-bold shadow-sm hover:border-brand-500 transition-all text-slate-500">New</button>
+                        </div>
+                        <div class="flex gap-3 w-full md:w-auto">
+                            <input type="text" placeholder="Search leads..." class="flex-1 md:w-64 px-4 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                            <button class="bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg">+ New Lead</button>
+                        </div>
+                    </div>
+
+                    <div class="glass-morphism rounded-3xl overflow-hidden shadow-sm">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="bg-slate-50/50 border-b border-slate-100">
+                                    <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Lead Name</th>
+                                    <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Company</th>
+                                    <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Industry</th>
+                                    <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Score</th>
+                                    <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Status</th>
+                                    <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100" id="leads-table-body">
+                                <!-- JS Populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PITCHES TAB -->
+                <div id="tab-pitches" class="tab-content hidden space-y-8 animate-in zoom-in-95 duration-500">
+                    <div class="max-w-4xl mx-auto space-y-8">
+                        <div class="text-center">
+                            <h3 class="text-3xl font-display font-bold text-slate-900">Personalized Pitch Creator</h3>
+                            <p class="text-slate-500 mt-2">Generate hyper-personalized outreach content based on lead data.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-6">
+                                <div class="glass-morphism p-6 rounded-3xl">
+                                    <label class="block text-sm font-bold text-slate-700 mb-3">Target Lead</label>
+                                    <div class="relative">
+                                        <select id="pitch-lead-select" class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-brand-500 appearance-none">
+                                            <option value="L001">John Smith (Tech Solutions)</option>
+                                            <option value="L004">Sarah Chen (Global Finance)</option>
+                                            <option value="L005">William Green (Hospitality Hub)</option>
+                                        </select>
+                                        <svg class="w-5 h-5 absolute left-3 top-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                    </div>
+                                    <div class="mt-4 p-4 bg-brand-50 rounded-2xl flex items-center justify-between">
+                                        <div>
+                                            <p class="text-[10px] font-bold text-brand-700 uppercase">Industry Focus</p>
+                                            <p class="text-xs font-bold text-brand-900" id="selected-lead-industry">Technology</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-[10px] font-bold text-brand-700 uppercase">Lead Strength</p>
+                                            <p class="text-xs font-bold text-brand-900">85/100</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="glass-morphism p-6 rounded-3xl">
+                                    <label class="block text-sm font-bold text-slate-700 mb-3">Outreach Style</label>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <button class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold">Consultative</button>
+                                        <button class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold hover:bg-slate-50">Direct/Aggressive</button>
+                                        <button class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold hover:bg-slate-50">Humorous</button>
+                                        <button class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold hover:bg-slate-50">Thought Leader</button>
+                                    </div>
+                                </div>
+                                <button onclick="simulateAI('pitch')" class="w-full bg-brand-600 text-white font-bold py-4 rounded-2xl shadow-xl shadow-brand-100 flex items-center justify-center gap-3 hover:-translate-y-1 transition-all">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    Generate Pitch
+                                </button>
+                            </div>
+
+                            <div class="glass-morphism rounded-3xl p-8 min-h-[400px] flex flex-col">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h4 class="text-sm font-bold text-slate-900 uppercase tracking-widest">Output Editor</h4>
+                                    <div class="flex gap-2">
+                                        <button class="p-2 hover:bg-slate-100 rounded-lg text-slate-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"/></svg></button>
+                                        <button class="p-2 hover:bg-slate-100 rounded-lg text-slate-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button>
+                                    </div>
+                                </div>
+                                <div id="pitch-placeholder" class="flex-1 border border-dashed border-slate-200 rounded-2xl flex items-center justify-center text-slate-300">
+                                    Waiting for parameters...
+                                </div>
+                                <div id="pitch-loading" class="hidden flex-1 flex flex-col items-center justify-center space-y-4">
+                                    <div class="shimmer w-full h-4 rounded bg-slate-100"></div>
+                                    <div class="shimmer w-[80%] h-4 rounded bg-slate-100"></div>
+                                    <div class="shimmer w-full h-4 rounded bg-slate-100"></div>
+                                    <p class="text-xs text-brand-500 font-bold">Crafting compelling narrative...</p>
+                                </div>
+                                <textarea id="pitch-output" class="hidden flex-1 bg-transparent border-none focus:ring-0 text-slate-700 text-sm leading-relaxed resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DATA MANAGEMENT TAB -->
+                <div id="tab-data" class="tab-content hidden space-y-8 animate-in slide-in-from-left-4 duration-500">
+                    <div class="flex border-b border-slate-200 gap-8 mb-6 overflow-x-auto whitespace-nowrap">
+                        <button onclick="switchDataTab('users')" class="data-sub-tab active-data-tab px-4 py-2 border-b-2 border-brand-600 font-bold text-sm text-brand-600 transition-all" id="data-tab-users">User Profiles</button>
+                        <button onclick="switchDataTab('performance')" class="data-sub-tab px-4 py-2 border-b-2 border-transparent font-bold text-sm text-slate-400 hover:text-slate-600 transition-all" id="data-tab-performance">Campaign Data</button>
+                        <button onclick="switchDataTab('logs')" class="data-sub-tab px-4 py-2 border-b-2 border-transparent font-bold text-sm text-slate-400 hover:text-slate-600 transition-all" id="data-tab-logs">System Logs</button>
+                    </div>
+
+                    <div id="data-users-content" class="space-y-4">
+                        <div class="glass-morphism rounded-3xl overflow-hidden">
+                            <table class="w-full text-left">
+                                <thead class="bg-slate-50/50">
+                                    <tr>
+                                        <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase">User ID</th>
+                                        <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase">Full Name</th>
+                                        <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase">Role</th>
+                                        <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase">Department</th>
+                                        <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100" id="users-table-body">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS TAB (Skeleton) -->
+                <div id="tab-settings" class="tab-content hidden space-y-6">
+                    <div class="max-w-2xl mx-auto glass-morphism rounded-3xl p-8 space-y-8">
+                        <h3 class="text-xl font-bold text-slate-900">Platform Settings</h3>
+                        <div class="space-y-6">
+                            <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
+                                <div>
+                                    <p class="font-bold text-slate-900 text-sm">Automated Lead Scoring</p>
+                                    <p class="text-xs text-slate-500">Enable AI to automatically score leads based on rules.</p>
+                                </div>
+                                <div class="w-12 h-6 bg-brand-600 rounded-full relative cursor-pointer">
+                                    <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
+                                <div>
+                                    <p class="font-bold text-slate-900 text-sm">Smart Notifications</p>
+                                    <p class="text-xs text-slate-500">Get alerted when a lead score crosses a threshold.</p>
+                                </div>
+                                <div class="w-12 h-6 bg-slate-200 rounded-full relative cursor-pointer">
+                                    <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- DATA SETS ---
+        const leadsData = [
+            { id: 'L001', name: 'John Smith', company: 'Tech Solutions Inc.', industry: 'Tech', source: 'Paid Ad', score: 85, status: 'Closed-Won' },
+            { id: 'L004', name: 'Sarah Chen', company: 'Global Finance Group', industry: 'Finance', source: 'LinkedIn', score: 92, status: 'Closed-Won' },
+            { id: 'L007', name: 'William Green', company: 'Hospitality Hub', industry: 'Hospitality', source: 'Paid Ad', score: 40, status: 'New' },
+            { id: 'L009', name: 'James Wilson', company: 'MediCare Systems', industry: 'Healthcare', source: 'Organic Search', score: 25, status: 'Closed-Lost' },
+            { id: 'L012', name: 'Emma Watson', company: 'Creative Agency', industry: 'Retail', source: 'Webinar', score: 65, status: 'Qualified' },
+            { id: 'L015', name: 'Noah King', company: 'NextGen Software', industry: 'Tech', source: 'Organic Search', score: 88, status: 'Closed-Won' },
+            { id: 'L020', name: 'Olivia Brown', company: 'Green Logistics', industry: 'Manufacturing', source: 'Referral', score: 78, status: 'Nurturing' }
+        ];
+
+        const usersData = [
+            { id: 'U001', name: 'Alice Chen', role: 'Admin', dept: 'Operations', status: 'Active' },
+            { id: 'U002', name: 'Robert Davis', role: 'Senior Marketer', dept: 'Marketing', status: 'Active' },
+            { id: 'U003', name: 'Sarah Miller', role: 'Junior Marketer', dept: 'Marketing', status: 'Active' },
+            { id: 'U004', name: 'David Kim', role: 'Data Analyst', dept: 'Data Science', status: 'Active' }
+        ];
+
+        // --- AUTH LOGIC ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerHTML = '<span class="flex items-center gap-2"><div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Authorizing...</span>';
+            
+            setTimeout(() => {
+                document.getElementById('login-screen').classList.add('opacity-0', 'pointer-events-none');
+                document.getElementById('main-app').classList.remove('hidden');
+                initApp();
+            }, 1200);
+        }
+
+        function handleLogout() {
+            if(confirm('Are you sure you want to log out?')) {
+                location.reload();
+            }
+        }
+
+        // --- NAVIGATION LOGIC ---
+        function switchTab(tabId) {
+            // Update Title
+            const titles = {
+                'dashboard': 'Dashboard Overview',
+                'campaigns': 'Campaign Generation Lab',
+                'leads': 'Lead Intelligence Database',
+                'pitches': 'Personalized Pitch Creator',
+                'data': 'Enterprise Data Studio',
+                'settings': 'System Settings'
+            };
+            document.getElementById('current-tab-title').textContent = titles[tabId];
+
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            
+            // Show selected content
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            // Update Sidebar styles
+            document.querySelectorAll('.sidebar-btn').forEach(btn => {
+                btn.classList.remove('sidebar-item-active', 'text-brand-600', 'bg-brand-50');
+                btn.classList.add('text-slate-500');
+                if(btn.dataset.tab === tabId) {
+                    btn.classList.add('sidebar-item-active');
+                    btn.classList.remove('text-slate-500');
+                }
+            });
+        }
+
+        function switchDataTab(subTab) {
+            document.querySelectorAll('.data-sub-tab').forEach(t => {
+                t.classList.remove('active-data-tab', 'text-brand-600', 'border-brand-600');
+                t.classList.add('text-slate-400', 'border-transparent');
+            });
+            const active = document.getElementById('data-tab-' + subTab);
+            active.classList.add('active-data-tab', 'text-brand-600', 'border-brand-600');
+            active.classList.remove('text-slate-400', 'border-transparent');
+        }
+
+        // --- RENDERING ---
+        function initApp() {
+            renderLeads();
+            renderUsers();
+        }
+
+        function renderLeads() {
+            const container = document.getElementById('leads-table-body');
+            container.innerHTML = leadsData.map(lead => `
+                <tr class="hover:bg-slate-50 transition-colors group">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500">${lead.name.split(' ').map(n=>n[0]).join('')}</div>
+                            <span class="text-sm font-bold text-slate-900">${lead.name}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-slate-500">${lead.company}</td>
+                    <td class="px-6 py-4 text-sm text-slate-500">${lead.industry}</td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold ${lead.score > 80 ? 'text-emerald-600' : 'text-slate-700'}">${lead.score}</span>
+                            <div class="w-16 h-1 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${lead.score > 80 ? 'bg-emerald-500' : 'bg-brand-500'}" style="width: ${lead.score}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${getStatusStyle(lead.status)}">
+                            ${lead.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <button class="text-slate-400 hover:text-brand-600 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderUsers() {
+            const container = document.getElementById('users-table-body');
+            container.innerHTML = usersData.map(user => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 text-xs font-mono text-slate-500">${user.id}</td>
+                    <td class="px-6 py-4 text-sm font-bold text-slate-900">${user.name}</td>
+                    <td class="px-6 py-4 text-sm text-slate-500">${user.role}</td>
+                    <td class="px-6 py-4 text-sm text-slate-500">${user.dept}</td>
+                    <td class="px-6 py-4">
+                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 uppercase">
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                            ${user.status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusStyle(status) {
+            switch(status) {
+                case 'Closed-Won': return 'bg-emerald-50 text-emerald-600';
+                case 'Closed-Lost': return 'bg-rose-50 text-rose-600';
+                case 'New': return 'bg-blue-50 text-blue-600';
+                case 'Qualified': return 'bg-teal-50 text-teal-600';
+                default: return 'bg-slate-50 text-slate-600';
+            }
+        }
+
+        // --- AI SIMULATION ---
+        function simulateAI(type) {
+            if(type === 'campaign') {
+                document.getElementById('campaign-placeholder').classList.add('hidden');
+                document.getElementById('campaign-output').classList.add('hidden');
+                document.getElementById('campaign-loading').classList.remove('hidden');
+                
+                setTimeout(() => {
+                    document.getElementById('campaign-loading').classList.add('hidden');
+                    document.getElementById('campaign-output').classList.remove('hidden');
+                }, 2000);
+            } else if(type === 'pitch') {
+                document.getElementById('pitch-placeholder').classList.add('hidden');
+                document.getElementById('pitch-output').classList.add('hidden');
+                document.getElementById('pitch-loading').classList.remove('hidden');
+                
+                setTimeout(() => {
+                    const leadId = document.getElementById('pitch-lead-select').value;
+                    const lead = leadsData.find(l => l.id === leadId);
+                    document.getElementById('pitch-loading').classList.add('hidden');
+                    document.getElementById('pitch-output').classList.remove('hidden');
+                    document.getElementById('pitch-output').value = `Subject: Tailored growth strategy for ${lead.company}\n\nHi ${lead.name.split(' ')[0]},\n\nI’ve been following ${lead.company}’s recent expansion in the ${lead.industry} sector. Given your current momentum, I noticed some untapped opportunities in your ${lead.source} acquisition channel that could significantly lower your CPL.\n\nOur AI Suite analyzed similar success stories in your industry and I’ve drafted a custom roadmap that aligns with your specific goals. \n\nAre you open to a 10-minute strategy sync next Tuesday?\n\nBest regards,\nAlice Chen\nMarketAI Suite`;
+                }, 1800);
+            }
+        }
+
+        // Event listeners for select changes
+        document.getElementById('pitch-lead-select').addEventListener('change', function(e) {
+            const lead = leadsData.find(l => l.id === e.target.value);
+            document.getElementById('selected-lead-industry').textContent = lead.industry;
+        });
+    </script>
+</body>
+</html>
